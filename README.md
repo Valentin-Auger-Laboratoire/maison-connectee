@@ -1,100 +1,66 @@
-# Maison connectée : régulation de la température
+# Connected house: room temperature control
 
-🇫🇷 [Français](#français) · 🇬🇧 [English](#english)
+**Try the demo:** https://valentin-auger-laboratoire.github.io/portfolio/demos/maison-connectee/
 
-**Essayer la démo :** https://valentin-auger-laboratoire.github.io/portfolio/demos/maison-connectee/
+## The project
+Final-year high-school project in **STI2D, digital systems option** (French technology track, November 2022). In the "connected house" project, my part was task 1: *how to anticipate when the heater or the fan should run, depending on the temperature?*
 
----
+The temperature of a room is regulated with:
+- a Grove sensor (thermistor) on A0;
+- a heating resistor switched by a relay;
+- a fan;
+- an LCD screen that shows the temperature.
 
-## Français
+I did my part of the project on my own:
+- the needs analysis and the SysML diagrams (in draw.io);
+- the information and power chains;
+- the flowcharts;
+- the commented Arduino program;
+- the setup and the tests.
 
-### Le projet
-Projet de **terminale STI2D, option SIN** (novembre 2022). Dans le projet « maison connectée », ma tâche était la tâche 1 : *comment anticiper le fonctionnement du chauffage ou du ventilateur en fonction de la température ?*
-
-On régule la température d'une pièce avec :
-- un capteur Grove (thermistance) sur A0 ;
-- une résistance chauffante commandée par un relais ;
-- un ventilateur ;
-- un écran LCD qui affiche la température.
-
-J'ai fait seul ma partie du projet :
-- l'analyse du besoin et les diagrammes SysML (sous draw.io) ;
-- les chaînes d'information et de puissance ;
-- les algorigrammes ;
-- le programme Arduino commenté ;
-- le montage et les tests.
-
-| Mon montage à 23,83 °C : le relais du chauffage est allumé | À 30,11 °C : le relais est éteint |
+| My setup at 23.83 °C: the heater relay is on | At 30.11 °C: the relay is off |
 |---|---|
-| ![Montage, relais allumé](images/montage-1.jpg) | ![Montage, relais éteint](images/montage-2.jpg) |
+| ![Setup, relay on](images/montage-1.jpg) | ![Setup, relay off](images/montage-2.jpg) |
 
-### Analyse et conception
-| Enjeux | Cas d'utilisation | Exigences |
+## Analysis and design
+| Stakes | Use cases | Requirements |
 |---|---|---|
-| ![Enjeux](images/enjeux.png) | ![Cas d'utilisation](images/cas-utilisation.png) | ![Exigences](images/exigences.png) |
+| ![Stakes](images/enjeux.png) | ![Use cases](images/cas-utilisation.png) | ![Requirements](images/exigences.png) |
 
-| Chaînes d'information et de puissance | Algorigramme fonctionnel | Algorigramme technique |
+| Information and power chains | Functional flowchart | Technical flowchart |
 |---|---|---|
-| ![Chaînes](images/chaines.png) | ![Algorigramme fonctionnel](images/algorigramme-fonctionnel.png) | ![Algorigramme technique](images/algorigramme-technique-1.png) |
+| ![Chains](images/chaines.png) | ![Functional flowchart](images/algorigramme-fonctionnel.png) | ![Technical flowchart](images/algorigramme-technique-1.png) |
 
-### Le programme (`code/`)
-Les programmes sont **transcrits** depuis les captures de ma présentation (`images/code-*.png`).
-- `maison_2022_televersee.ino` : la version téléversée, avec ses seuils :
-  - chauffage allumé si T ≤ 26 °C ;
-  - tout éteint entre 26,1 et 29,9 °C ;
-  - ventilateur allumé si T > 30 °C.
-- `maison_2022_premiere_version_extrait.ino` : le début de la première version, avec des seuils à 27 et 30 °C.
-- `maison_2026.ino` : la version corrigée en 2026, **non testée sur le montage**, qui n'existe plus.
+The diagrams are in French, as in the original project.
 
-Broches : le relais du chauffage est sur D2 (`digPin`), le ventilateur sur D4 (`relayPin`). Mes deux photos le confirment : la LED du relais est allumée à 23,83 °C et éteinte à 30,11 °C.
+## The program (`code/`)
+The programs are **transcribed** from the screenshots of my presentation (`images/code-*.png`).
+- `maison_2022_televersee.ino`: the uploaded version, with its thresholds:
+  - heater on if T ≤ 26 °C;
+  - everything off between 26.1 and 29.9 °C;
+  - fan on if T > 30 °C.
+- `maison_2022_premiere_version_extrait.ino`: the beginning of the first version, with thresholds at 27 and 30 °C.
+- `maison_2026.ino`: the version corrected in 2026, **not tested on the setup**, which no longer exists.
 
-### Vérification en 2026
-1. **Le relais claque.** Les seuils sont collés : de 26 à 26,1 °C, puis de 29,9 à 30 °C. La mesure varie d'environ 0,08 °C par point du convertisseur. Avec un peu de bruit, le chauffage s'allume et s'éteint toutes les quelques secondes. Sur une journée d'hiver simulée, on compte environ 3 000 commutations. Avec une hystérésis de 1 °C, il en reste moins de 100.
-2. **Sonde débranchée = chauffage allumé.** Si le capteur est débranché (0) ou en court-circuit (1023), la formule donne −273,15 °C. C'est inférieur à 26, donc le chauffage reste allumé. Correction : détecter le défaut et tout couper.
-3. **Des noms qui trompent.** `relayPin` (D4) commande le ventilateur, alors que le relais est sur `digPin` (D2), avec le chauffage. Un commentaire dit « le ventilateur s'allume » là où c'est le chauffage. La déclaration de `digPin` porte, elle, le commentaire de la constante B. Le câblage était bon, seuls les noms et les commentaires trompent.
-4. **Les commentaires ne suivent plus les seuils.** On lit « T supérieur 25, T inférieur ou égal 27 » pour un test entre 26,1 et 29,9 °C.
-5. **Une boucle lente et bloquante.** delay(100) + delay(1000) + delay(1000), soit 2,1 s par tour. `analogRead(A0)` est lu deux fois et `Serial.begin` est appelé deux fois.
-6. **L'écran garde des restes.** La ligne 2 n'est jamais effacée : après « -273.15 », afficher « 26.43 » laisse « 26.4315 ».
-7. **Un débordement qui tombe juste.** Sur un Arduino Uno, un `int` tient sur 16 bits, au maximum 32 767. `const int R0 = 100000` devient donc −31 072. La température reste juste, parce que R0 se simplifie dans R/R0.
+Pins: the heater relay is on D2 (`digPin`), the fan on D4 (`relayPin`). My two photos confirm it: the relay LED is on at 23.83 °C and off at 30.11 °C.
 
-### La démo (`demo/`)
-- Les deux programmes tournent côte à côte sur la même journée simulée : hiver, mi-saison, été, sonde débranchée, sans bruit.
-- On y voit l'écran LCD, les moniteurs série et le chronogramme des sorties.
-- **La pièce est une maquette thermique supposée,** qui sert seulement à comparer les deux programmes : capacité 4 000 J/K, pertes 1 W/K, chauffage 20 W, ventilateur +3 W/K, bruit de ±1 point.
+## 2026 review
+1. **The relay chatters.** The thresholds are right next to each other: from 26 to 26.1 °C, then from 29.9 to 30 °C. The measurement changes by about 0.08 °C per converter step. With a little noise, the heater switches on and off every few seconds. Over a simulated winter day, there are about 3,000 switchings. With a 1 °C hysteresis, fewer than 100 remain.
+2. **Unplugged sensor = heater on.** If the sensor is unplugged (0) or short-circuited (1023), the formula gives −273.15 °C. That is lower than 26, so the heater stays on. Fix: detect the fault and switch everything off.
+3. **Misleading names.** `relayPin` (D4) drives the fan, whereas the relay is on `digPin` (D2), with the heater. A comment says "the fan switches on" where it is the heater. The declaration of `digPin` carries the comment of the B constant. The wiring was right; only the names and comments are misleading.
+4. **The comments no longer match the thresholds.** They say "T greater than 25, T less than or equal to 27" for a test between 26.1 and 29.9 °C.
+5. **A slow, blocking loop.** delay(100) + delay(1000) + delay(1000), i.e. 2.1 s per iteration. `analogRead(A0)` is read twice and `Serial.begin` is called twice.
+6. **The screen keeps leftovers.** Line 2 is never cleared: after "-273.15", displaying "26.43" leaves "26.4315".
+7. **An overflow that happens to work.** On an Arduino Uno, an `int` is 16 bits, at most 32,767. `const int R0 = 100000` therefore becomes −31,072. The temperature is still right, because R0 cancels out in R/R0.
+
+## The demo (`demo/`)
+- Both programs run side by side over the same simulated day: winter, mid-season, summer, unplugged sensor, no noise.
+- It shows the LCD screen, the serial monitors and the timing diagram of the outputs.
+- **The room is an assumed thermal model,** used only to compare the two programs: capacity 4,000 J/K, losses 1 W/K, heater 20 W, fan +3 W/K, noise of ±1 step.
 
 ```bash
 node demo/tests/test.js   # 62 tests
 ```
-
----
-
-## English
-
-### The project
-**Final-year STI2D project, digital systems option** (November 2022). My part, task 1, was to regulate a room's temperature with:
-- a Grove thermistor;
-- a heater driven by a relay;
-- a fan;
-- an LCD screen.
-
-I did my part on my own: SysML diagrams (draw.io), information and power chains, flowcharts, the commented Arduino program, wiring and tests.
-
-### Program
-- `code/` holds the uploaded 2022 program (thresholds 26 / 26.1 / 29.9 / 30 °C), **transcribed** from my presentation screenshots, and a 2026 corrected version (not tested on the original circuit).
-- My photos confirm the wiring: the relay (heater) is on D2, the fan on D4.
-
-### 2026 review
-- **Chattering relay:** the thresholds are only 0.1 °C apart.
-- **Unplugged sensor:** it reads −273.15 °C, so the heater turns on.
-- **Misleading names and comments.**
-- **Blocking delay() calls** and a double analogRead.
-- **LCD leftovers:** line 2 is never cleared.
-- **A 16-bit int overflow (R0)** that happens to cancel out.
-
-### Demo
-- Both programs run side by side on a simulated day.
-- The room is an assumed thermal model.
-- 62 tests.
 
 ---
 
